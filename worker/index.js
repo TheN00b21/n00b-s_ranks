@@ -105,16 +105,22 @@ async function loadValorantData(apiKey) {
     throw new Error('VALORANT rank asset catalog was invalid');
   }
 
+  const normalizeTierName = name => name.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const normalizedHighestTierName = normalizeTierName(highestTier.name);
   let rankAsset = null;
-  for (const tierSet of catalog.data) {
+  for (let index = catalog.data.length - 1; index >= 0; index--) {
+    const tierSet = catalog.data[index];
     if (!Array.isArray(tierSet.tiers)) continue;
     rankAsset = tierSet.tiers.find(tier =>
-      tier.tier === highestTier.id && typeof tier.largeIcon === 'string'
+      tier.tier === highestTier.id &&
+      typeof tier.tierName === 'string' &&
+      normalizeTierName(tier.tierName) === normalizedHighestTierName &&
+      typeof tier.largeIcon === 'string'
     );
     if (rankAsset) break;
   }
   if (!rankAsset) {
-    throw new Error(`No VALORANT rank image found for tier ${highestTier.id}`);
+    throw new Error(`No VALORANT rank image found for ${highestTier.name} (${highestTier.id})`);
   }
 
   return {
