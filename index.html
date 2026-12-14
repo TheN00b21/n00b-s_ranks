@@ -75,8 +75,8 @@
       </script>
       <div class="col-12 col-lg-6 mb-5 mb-lg-0">
         <div class="card mx-5 ">
-          <img id="valorant-rank-image" src="images/Val_Ascendant2.png" class="card-img-top mx-auto "
-            alt="Valorant rank badge">
+          <img id="valorant-rank-image" class="card-img-top mx-auto "
+            alt="Valorant rank badge" hidden>
           <div class="card-body">
             <h1 class="card-title">Valorant</h1>
             <p class="card-text">
@@ -742,7 +742,6 @@
       const rankImage = document.getElementById('valorant-rank-image');
       if (!rankImage) return;
 
-      const fallbackImage = rankImage.src;
       const workerEndpoint = 'https://n00b-deadlock-rank-api.npforcier.workers.dev/api/valorant/player';
 
       async function updateValorantRank() {
@@ -758,8 +757,11 @@
           rankImage.alt = `${data.rankName} highest VALORANT rank badge`;
           rankImage.title = `Highest profile rank: ${data.rankName}`;
           rankImage.onerror = () => {
-            rankImage.onerror = null;
-            rankImage.src = fallbackImage;
+            rankImage.hidden = true;
+            console.warn('Failed to load VALORANT rank badge image.');
+          };
+          rankImage.onload = () => {
+            rankImage.hidden = false;
           };
           rankImage.src = data.rankImageUrl;
         } catch (error) {
