@@ -75,7 +75,8 @@
       </script>
       <div class="col-12 col-lg-6 mb-5 mb-lg-0">
         <div class="card mx-5 ">
-          <img src="images/Val_Ascendant2.png" class="card-img-top mx-auto ">
+          <img id="valorant-rank-image" src="images/Val_Ascendant2.png" class="card-img-top mx-auto "
+            alt="Valorant rank badge">
           <div class="card-body">
             <h1 class="card-title">Valorant</h1>
             <p class="card-text">
@@ -339,8 +340,8 @@
           <img id="deadlock-rank-image" src="https://assets-bucket.deadlock-api.com/assets-api-res/images/ranks/rank09_lg.webp" class="card-img-top" alt="Deadlock rank badge">
           <div class="card-body">
             <h1 class="card-title">Deadlock</h1>
-            <p class="card-text" id="deadlock-current-rank" aria-live="polite">Loading leaderboard rank...</p>
-            <p class="card-text">Top 3000 and top 100 Lash. My first MOBA, very cool game</p>
+            <p class="card-vr" id="deadlock-current-rank" aria-live="polite">Loading leaderboard rank...</p>
+            <p class="card-text">My first MOBA, very cool game</p>
             <div class="card-img-bottom">
               <a href="https://statlocker.gg/profile/1120217832/matches"
                 class="btn my-btn-proof col-8">Proof</a>
@@ -388,12 +389,12 @@
     </div>
       <div class="col-12 col-lg-6 mb-5 mb-lg-0">
         <div class="card mx-5">
-          <img src="images/MTF_67.png" class="card-img-top">
+          <img src="images/8k_MKWorld.png" class="card-img-top">
           <div class="card-body">
-            <h1 class="card-title">Mario Tennis Fever</h1>
-            <p class="card-text">6 7. Surprisingly fun game, just really luck based at times.</p>
+            <h1 class="card-title">Mario Kart World</h1>
+            <p class="card-text">It's mario kart alright</p>
             <div class="card-img-bottom">
-              <a href="images/MTF_FULLPIC.jpeg"
+              <a href="images/8kFULL_MKWorld.png"
                 class="btn my-btn-proof col-8">Proof</a>
             </div>
           </div>
@@ -734,6 +735,40 @@
 
       updateDeadlockRank();
       window.setInterval(updateDeadlockRank, 5 * 60 * 1000);
+    });
+  </script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const rankImage = document.getElementById('valorant-rank-image');
+      if (!rankImage) return;
+
+      const fallbackImage = rankImage.src;
+      const workerEndpoint = 'https://n00b-deadlock-rank-api.npforcier.workers.dev/api/valorant/player';
+
+      async function updateValorantRank() {
+        try {
+          const response = await fetch(workerEndpoint);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const data = await response.json();
+          if (typeof data.rankName !== 'string' ||
+              typeof data.rankImageUrl !== 'string') {
+            throw new Error('VALORANT rank data was not available');
+          }
+
+          rankImage.alt = `${data.rankName} highest VALORANT rank badge`;
+          rankImage.title = `Highest profile rank: ${data.rankName}`;
+          rankImage.onerror = () => {
+            rankImage.onerror = null;
+            rankImage.src = fallbackImage;
+          };
+          rankImage.src = data.rankImageUrl;
+        } catch (error) {
+          console.warn('Failed to fetch VALORANT highest rank:', error);
+        }
+      }
+
+      updateValorantRank();
+      window.setInterval(updateValorantRank, 5 * 60 * 1000);
     });
   </script>
 </body>

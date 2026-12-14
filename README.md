@@ -5,6 +5,8 @@ Hope you like it!
 
 The Deadlock card gets your regional leaderboard place from Statlocker and the current rank and badge from the [Deadlock API](https://api.deadlock-api.com/docs). The GitHub Pages site calls a Cloudflare Worker at `/api/deadlock/player` for the leaderboard place; the browser calls the Deadlock API directly for rank and badge data. Both APIs are refreshed every five minutes.
 
+The VALORANT card gets the highest rank available in the profile (peak rank first, then current and seasonal end ranks) from HenrikDev and matches its tier to an image from [VALORANT-API.com](https://valorant-api.com/). Create an API key in the [HenrikDev dashboard](https://api.henrikdev.xyz/dashboard/) and add it as the `HENRIK_API_KEY` secret to the `n00b-deadlock-rank-api` Worker in Cloudflare. Do not put this key in the website or repository. The image refreshes every five minutes.
+
 To deploy the Worker on Cloudflare's free tier:
 
 1. Create a Cloudflare API token with **Workers Scripts: Edit** permission and copy your account ID.
