@@ -3,5 +3,8 @@
   "name": "n00b-deadlock-rank-api",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-13",
-  "workers_dev": true
+  "workers_dev": true,
+  "secrets": {
+    "required": ["HENRIK_API_KEY"]
+  }
 }
