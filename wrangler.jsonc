@@ -1,0 +1,7 @@
+{
+  "$schema": "https://schemas.cloudflare.com/wrangler/config-schema.json",
+  "name": "n00b-deadlock-rank-api",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-13",
+  "workers_dev": true
+}

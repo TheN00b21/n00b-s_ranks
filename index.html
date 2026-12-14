@@ -336,10 +336,11 @@
     <div class="row my-5">
       <div class="col-12 col-lg-6 mb-5 mb-lg-0">
         <div class="card mx-5">
-          <img src="https://assets-bucket.deadlock-api.com/assets-api-res/images/ranks/rank08_lg.webp" class="card-img-top">
+          <img id="deadlock-rank-image" src="https://assets-bucket.deadlock-api.com/assets-api-res/images/ranks/rank09_lg.webp" class="card-img-top" alt="Deadlock rank badge">
           <div class="card-body">
             <h1 class="card-title">Deadlock</h1>
-            <p class="card-text">My first MOBA, very cool game</p>
+            <p class="card-text" id="deadlock-current-rank" aria-live="polite">Loading leaderboard rank...</p>
+            <p class="card-text">Top 3000 and top 100 Lash. My first MOBA, very cool game</p>
             <div class="card-img-bottom">
               <a href="https://statlocker.gg/profile/1120217832/matches"
                 class="btn my-btn-proof col-8">Proof</a>
@@ -369,6 +370,22 @@
     </div>
 
     <div class="row my-5">
+      <div class="col-12 col-lg-6 mb-5 mb-lg-0">
+        <div class="card mx-5">
+          <img src="images/MTF_67.png" class="card-img-top">
+          <div class="card-body">
+            <h1 class="card-title">Mario Tennis Fever</h1>
+            <p class="card-text">6 7. Surprisingly fun game, just really luck based at times.</p>
+            <div class="card-img-bottom">
+              <a href="images/MTF_FULLPIC.jpeg"
+                class="btn my-btn-proof col-8">Proof</a>
+            </div>
+          </div>
+        </adiv>
+      </div>
+      
+      
+    </div>
       <div class="col-12 col-lg-6 mb-5 mb-lg-0">
         <div class="card mx-5">
           <img src="images/MTF_67.png" class="card-img-top">
@@ -635,6 +652,57 @@
           ratingEl.textContent = 'Rating unavailable';
           console.warn('Failed to fetch Slippi rating:', error);
         });
+    });
+  </script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const rankText = document.getElementById('deadlock-current-rank');
+      const rankImage = document.getElementById('deadlock-rank-image');
+      if (!rankText || !rankImage) return;
+
+      const fallbackImage = rankImage.src;
+      let lastRankLabel = null;
+      const workerEndpoint = 'https://n00b-deadlock-rank.YOUR_ACCOUNT_SUBDOMAIN.workers.dev/api/deadlock/player';
+      const isLocalExpress = ['localhost', '127.0.0.1'].includes(window.location.hostname) &&
+        window.location.port === '3000';
+      const rankEndpoint = isLocalExpress ? '/api/deadlock/player' : workerEndpoint;
+
+      if (!isLocalExpress && workerEndpoint.includes('YOUR_ACCOUNT_SUBDOMAIN')) {
+        rankText.textContent = 'Configure the Cloudflare Worker URL';
+        return;
+      }
+
+      async function updateDeadlockRank() {
+        try {
+          const response = await fetch(rankEndpoint);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const data = await response.json();
+
+          if (typeof data.leaderboardLabel !== 'string' ||
+              typeof data.rankBadgeLabel !== 'string' ||
+              typeof data.rankImageUrl !== 'string') {
+            throw new Error('Deadlock rank data was not available');
+          }
+
+          rankText.textContent = `Current rank: ${data.leaderboardLabel}`;
+          rankText.title = `Data refreshed ${new Date(data.updatedAt).toLocaleString()}`;
+          lastRankLabel = data.leaderboardLabel;
+          rankImage.alt = `${data.rankBadgeLabel} rank badge`;
+          rankImage.onerror = () => {
+            rankImage.onerror = null;
+            rankImage.src = fallbackImage;
+          };
+          rankImage.src = data.rankImageUrl;
+        } catch (error) {
+          rankText.textContent = lastRankLabel
+            ? `Current rank: ${lastRankLabel} (update failed)`
+            : 'Leaderboard rank unavailable';
+          console.warn('Failed to fetch Deadlock leaderboard rank:', error);
+        }
+      }
+
+      updateDeadlockRank();
+      window.setInterval(updateDeadlockRank, 5 * 60 * 1000);
     });
   </script>
 </body>
