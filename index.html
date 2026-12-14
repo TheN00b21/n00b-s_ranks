@@ -662,7 +662,7 @@
 
       const fallbackImage = rankImage.src;
       let lastRankLabel = null;
-      const workerEndpoint = 'https://n00b-deadlock-rank.YOUR_ACCOUNT_SUBDOMAIN.workers.dev/api/deadlock/player';
+      const workerEndpoint = 'https://n00b-deadlock-rank-api.npforcier.workers.dev/api/deadlock/player';
       const isLocalExpress = ['localhost', '127.0.0.1'].includes(window.location.hostname) &&
         window.location.port === '3000';
       const rankEndpoint = isLocalExpress ? '/api/deadlock/player' : workerEndpoint;
