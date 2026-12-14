@@ -667,7 +667,7 @@
         window.location.port === '3000';
       const rankEndpoint = isLocalExpress ? '/api/deadlock/player' : workerEndpoint;
 
-      if (!isLocalExpress && workerEndpoint.includes('YOUR_ACCOUNT_SUBDOMAIN')) {
+      if (!isLocalExpress && workerEndpoint.includes('https://n00b-deadlock-rank-api.npforcier.workers.dev')) {
         rankText.textContent = 'Configure the Cloudflare Worker URL';
         return;
       }
