@@ -662,6 +662,8 @@
 
       const fallbackImage = rankImage.src;
       let lastRankLabel = null;
+      const deadlockApiBase = 'https://api.deadlock-api.com/v1';
+      const deadlockAccountId = '1120217832';
       const workerEndpoint = 'https://n00b-deadlock-rank-api.npforcier.workers.dev/api/deadlock/player';
       const isLocalExpress = ['localhost', '127.0.0.1'].includes(window.location.hostname) &&
         window.location.port === '3000';
@@ -674,25 +676,54 @@
 
       async function updateDeadlockRank() {
         try {
-          const response = await fetch(rankEndpoint);
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
-          const data = await response.json();
+          const [leaderboardResponse, rankResponse] = await Promise.all([
+            fetch(rankEndpoint),
+            fetch(`${deadlockApiBase}/players/${deadlockAccountId}/rank`)
+          ]);
+          if (!leaderboardResponse.ok) {
+            throw new Error(`Leaderboard request failed with HTTP ${leaderboardResponse.status}`);
+          }
+          if (!rankResponse.ok) {
+            throw new Error(`Deadlock rank request failed with HTTP ${rankResponse.status}`);
+          }
 
-          if (typeof data.leaderboardLabel !== 'string' ||
-              typeof data.rankBadgeLabel !== 'string' ||
-              typeof data.rankImageUrl !== 'string') {
+          const [leaderboard, rank] = await Promise.all([
+            leaderboardResponse.json(),
+            rankResponse.json()
+          ]);
+          if (typeof leaderboard.leaderboardLabel !== 'string' ||
+              !Number.isInteger(rank.rank) || !Number.isInteger(rank.subrank) ||
+              rank.rank < 0 || rank.subrank < 0 || rank.subrank > 6) {
             throw new Error('Deadlock rank data was not available');
           }
 
-          rankText.textContent = `Current rank: ${data.leaderboardLabel}`;
-          rankText.title = `Data refreshed ${new Date(data.updatedAt).toLocaleString()}`;
-          lastRankLabel = data.leaderboardLabel;
-          rankImage.alt = `${data.rankBadgeLabel} rank badge`;
+          const assetsResponse = await fetch(`${deadlockApiBase}/assets/ranks/${rank.rank}`);
+          if (!assetsResponse.ok) {
+            throw new Error(`Rank assets request failed with HTTP ${assetsResponse.status}`);
+          }
+          const rankAsset = await assetsResponse.json();
+          if (typeof rankAsset.name !== 'string' || !rankAsset.images) {
+            throw new Error('Deadlock rank badge was not available');
+          }
+
+          const subrankImage = rankAsset.images[`large_subrank${rank.subrank}_webp`];
+          const rankImageUrl = rank.subrank > 0 && typeof subrankImage === 'string'
+            ? subrankImage
+            : rankAsset.images.large_webp;
+          if (typeof rankImageUrl !== 'string') {
+            throw new Error('Deadlock API did not provide a rank badge image');
+          }
+
+          const subrankNumerals = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];
+          rankText.textContent = `Current rank: ${leaderboard.leaderboardLabel}`;
+          rankText.title = `Data refreshed ${new Date(leaderboard.updatedAt).toLocaleString()}`;
+          lastRankLabel = leaderboard.leaderboardLabel;
+          rankImage.alt = `${rankAsset.name}${rank.subrank > 0 ? ` ${subrankNumerals[rank.subrank]}` : ''} rank badge`;
           rankImage.onerror = () => {
             rankImage.onerror = null;
             rankImage.src = fallbackImage;
           };
-          rankImage.src = data.rankImageUrl;
+          rankImage.src = rankImageUrl;
         } catch (error) {
           rankText.textContent = lastRankLabel
             ? `Current rank: ${lastRankLabel} (update failed)`

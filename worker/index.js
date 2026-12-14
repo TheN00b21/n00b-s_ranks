@@ -5,8 +5,6 @@ const ALLOWED_ORIGINS = new Set([
   'http://localhost:5500',
   'http://127.0.0.1:5500'
 ]);
-const SUBRANK_NUMERALS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];
-
 let cachedData = null;
 let cachedAt = 0;
 let pendingRequest = null;
@@ -26,21 +24,10 @@ async function fetchJson(url, source) {
 }
 
 async function loadRankData() {
-  const [rank, leaderboard] = await Promise.all([
-    fetchJson(
-      `https://api.deadlock-api.com/v1/players/${ACCOUNT_ID}/rank`,
-      'deadlock_api'
-    ),
-    fetchJson(
-      `https://statlocker.gg/api/leaderboard/get-ranked-badge/${ACCOUNT_ID}`,
-      'statlocker'
-    )
-  ]);
-
-  if (!Number.isInteger(rank.rank) || !Number.isInteger(rank.subrank) ||
-      rank.rank < 0 || rank.subrank < 0 || rank.subrank > 6) {
-    throw new Error('Deadlock API returned invalid rank data');
-  }
+  const leaderboard = await fetchJson(
+    `https://statlocker.gg/api/leaderboard/get-ranked-badge/${ACCOUNT_ID}`,
+    'statlocker'
+  );
   if (typeof leaderboard.found !== 'boolean' ||
       (leaderboard.found &&
         (typeof leaderboard.region !== 'string' ||
@@ -49,28 +36,10 @@ async function loadRankData() {
     throw new Error('Statlocker returned invalid leaderboard data');
   }
 
-  const rankAsset = await fetchJson(
-    `https://api.deadlock-api.com/v1/assets/ranks/${rank.rank}`,
-    'deadlock_api'
-  );
-  if (typeof rankAsset.name !== 'string' || !rankAsset.images) {
-    throw new Error('Deadlock API returned invalid rank assets');
-  }
-
-  const subrankImage = rankAsset.images[`large_subrank${rank.subrank}_webp`];
-  const rankImageUrl = rank.subrank > 0 && typeof subrankImage === 'string'
-    ? subrankImage
-    : rankAsset.images.large_webp;
-  if (typeof rankImageUrl !== 'string') {
-    throw new Error('Deadlock API did not provide a rank badge');
-  }
-
   return {
     leaderboardLabel: leaderboard.found
       ? `${leaderboard.region} #${leaderboard.position}`
       : 'Not ranked on Statlocker',
-    rankBadgeLabel: `${rankAsset.name}${rank.subrank > 0 ? ` ${SUBRANK_NUMERALS[rank.subrank]}` : ''}`,
-    rankImageUrl,
     updatedAt: new Date().toISOString()
   };
 }

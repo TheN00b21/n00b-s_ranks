@@ -3,7 +3,7 @@ I made a website that displays all of my gaming rankings
 
 Hope you like it!
 
-The Deadlock card gets your regional leaderboard place from Statlocker and the badge from the [Deadlock API](https://api.deadlock-api.com/docs). The GitHub Pages site calls a Cloudflare Worker at `/api/deadlock/player`; the Worker caches responses for five minutes.
+The Deadlock card gets your regional leaderboard place from Statlocker and the current rank and badge from the [Deadlock API](https://api.deadlock-api.com/docs). The GitHub Pages site calls a Cloudflare Worker at `/api/deadlock/player` for the leaderboard place; the browser calls the Deadlock API directly for rank and badge data. Both APIs are refreshed every five minutes.
 
 To deploy the Worker on Cloudflare's free tier:
 
